@@ -13,6 +13,7 @@
   'use strict';
 
   const round = (n) => Math.round(n * 1000) / 1000;
+  const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 
   global.CurveEditor = function (svg, onChange) {
     let values = [0.25, 0.1, 0.25, 1];
@@ -50,7 +51,10 @@
     }
 
     function move(index, x, y) {
-      values[index * 2] = round(x);
+      // x is time and time does not run backwards: CSS rejects a control point
+      // outside 0–1 on the x axis. y is free, and going outside 0–1 there is
+      // how you get a bounce.
+      values[index * 2] = round(clamp(x, 0, 1));
       values[index * 2 + 1] = round(y);
       draw();
       if (onChange) onChange(values.slice());
