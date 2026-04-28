@@ -25,12 +25,13 @@
   /**
    * @returns {{ points: Array<[number, number]>, duration: number,
    *             settled: boolean, peak: number, crossings: number }}
+ *          `peak` is the highest value reached, so 1 means no overshoot.
    */
   function simulate({ mass = 1, stiffness = 180, damping = 12, velocity = 0 } = {}) {
     let displacement = -1;      // starting at 0, resting at 1
     let v = velocity;
     let t = 0;
-    let peak = 0;
+    let peak = 1;
     let crossings = 0;
     let previous = displacement;
 
@@ -44,7 +45,9 @@
 
       const value = 1 + displacement;
       points.push([t, value]);
-      if (Math.abs(value - 1) > peak) peak = Math.abs(value - 1);
+      // The peak worth reporting is the overshoot past the target, not the
+      // full travel from 0 — every spring covers that.
+      if (value > peak) peak = value;
       if (previous < 0 !== displacement < 0) crossings++;
       previous = displacement;
 
